@@ -88,6 +88,17 @@ h1 span{ color:var(--green); }
 .item.upcoming .badge{ background:rgba(255,255,255,.1); color:var(--muted); }
 .item.upcoming .status{ color:var(--muted); }
 
+/* donation */
+.donate{ margin-top:30px; border-radius:20px; padding:26px 28px; display:flex; align-items:center; gap:22px;
+  background:linear-gradient(105deg, rgba(121,80,229,.22), rgba(151,232,81,.14));
+  border:1.5px solid rgba(151,232,81,.4); }
+.donate .dic{ flex:none; width:66px; height:66px; border-radius:18px; background:rgba(151,232,81,.16);
+  display:flex; align-items:center; justify-content:center; }
+.donate h2{ font-family:'Poppins'; font-weight:900; font-size:24px; }
+.donate h2 span{ color:var(--green); }
+.donate p{ font-size:15.5px; color:#d7dbe8; font-weight:600; margin-top:6px; line-height:1.45; max-width:640px; }
+.donate p b{ color:#fff; font-weight:800; }
+
 .foot{ text-align:center; margin-top:36px; font-family:'Poppins'; font-weight:700; letter-spacing:3px;
   text-transform:uppercase; font-size:12px; color:#5c6178; }
 </style>
@@ -120,6 +131,16 @@ h1 span{ color:var(--green); }
   </div>
 
   <div class="timeline" id="timeline"></div>
+
+  <div class="donate">
+    <div class="dic">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2 5 5.5 5c2 0 3.4 1.1 4.2 2.3C10.6 8.5 11.2 9 12 9s1.4-.5 2.3-1.7C15.1 6.1 16.5 5 18.5 5 22 5 23.6 8.6 22 11.7 19.5 16.1 12 21 12 21z" fill="#97E851"/></svg>
+    </div>
+    <div>
+      <h2>Auf <span>Spendenbasis</span> – zugunsten der Schule</h2>
+      <p>Das GeoGuessr-Quiz läuft komplett auf Spendenbasis: Der gesamte Erlös kommt <b>unserer Schule</b> zugute. Zahl einfach so viel, wie es dir wert ist – jeder Beitrag hilft. Wir freuen uns über <b>jede Spende</b> und über <b>jeden Besucher</b>!</p>
+    </div>
+  </div>
 
   <div class="foot">Explore the world! · Schätzen · Raten · Die Welt entdecken</div>
 </div>
