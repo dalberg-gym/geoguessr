@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoGuessr · Zeitplan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{
+  --bg:#10101C; --bg2:#181826; --line:rgba(255,255,255,.12);
+  --purple:#7950E5; --green:#97E851; --yellow:#FECD19; --blue:#00A2FE;
+  --red:#E94560; --turq:#3AE8BD; --muted:#9aa0b5;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  font-family:'Nunito',system-ui,sans-serif; background:var(--bg); color:#fff; min-height:100vh;
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(121,80,229,.30), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(0,162,254,.22), transparent 42%),
+    radial-gradient(rgba(255,255,255,.05) 1.3px, transparent 1.3px);
+  background-size:auto,auto,24px 24px; background-attachment:fixed;
+}
+.wrap{ max-width:960px; margin:0 auto; padding:34px 22px 70px; }
+
+/* header */
+header{ display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:18px; }
+.brand{ display:flex; align-items:center; gap:13px; }
+.brand .word{ font-family:'Poppins'; font-weight:800; font-size:26px; letter-spacing:.5px; }
+.brand .word b{ color:var(--green); }
+.brand .sub{ font-size:14px; color:var(--muted); font-weight:700; margin-top:2px; }
+.clock{ text-align:right; }
+.clock .t{ font-family:'Poppins'; font-weight:800; font-size:34px; line-height:1; font-variant-numeric:tabular-nums; }
+.clock .d{ font-size:13px; color:var(--muted); font-weight:700; text-transform:capitalize; margin-top:4px; }
+
+h1{ font-family:'Poppins'; font-weight:900; font-size:40px; margin-top:22px; line-height:1.02; }
+h1 span{ color:var(--green); }
+
+/* status banner */
+.banner{ margin-top:18px; border-radius:18px; padding:18px 22px; display:flex; align-items:center; gap:16px;
+  background:linear-gradient(100deg, rgba(121,80,229,.9), rgba(0,162,254,.85)); }
+.banner.idle{ background:rgba(255,255,255,.06); border:1.5px solid var(--line); }
+.banner.done{ background:rgba(151,232,81,.14); border:1.5px solid rgba(151,232,81,.4); }
+.banner .pulse{ width:14px; height:14px; border-radius:50%; background:#fff; position:relative; flex:none; }
+.banner.live .pulse{ background:var(--green); box-shadow:0 0 0 0 rgba(151,232,81,.7); animation:pulse 1.6s infinite; }
+.banner.idle .pulse, .banner.done .pulse{ background:var(--muted); }
+.banner.done .pulse{ background:var(--green); }
+@keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(151,232,81,.6)} 70%{box-shadow:0 0 0 16px rgba(151,232,81,0)} 100%{box-shadow:0 0 0 0 rgba(151,232,81,0)} }
+.banner .bt{ font-family:'Poppins'; font-weight:800; font-size:12px; letter-spacing:2px; text-transform:uppercase; opacity:.9; }
+.banner .bmain{ font-family:'Poppins'; font-weight:800; font-size:21px; margin-top:1px; }
+.banner .bcount{ margin-left:auto; text-align:right; font-family:'Poppins'; font-weight:800; font-size:15px;
+  background:rgba(0,0,0,.22); padding:9px 15px; border-radius:12px; white-space:nowrap; }
+.banner.idle .bcount, .banner.done .bcount{ background:rgba(255,255,255,.08); }
+
+/* timeline */
+.timeline{ margin-top:30px; position:relative; padding-left:2px; }
+.item{ position:relative; padding:0 0 20px 66px; }
+.rail{ position:absolute; left:22px; top:6px; bottom:-6px; width:3px; background:rgba(255,255,255,.12); }
+.item:last-child .rail{ display:none; }
+.dot{ position:absolute; left:12px; top:4px; width:24px; height:24px; border-radius:50%;
+  background:var(--bg2); border:3px solid var(--muted); display:flex; align-items:center; justify-content:center; z-index:2; }
+.dot svg{ width:12px; height:12px; }
+.time{ font-family:'Poppins'; font-weight:800; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.card{ margin-top:6px; background:rgba(255,255,255,.05); border:1.5px solid var(--line); border-radius:16px;
+  padding:15px 18px; transition:border-color .3s, background .3s, opacity .3s; }
+.ctop{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.card h3{ font-family:'Poppins'; font-weight:800; font-size:20px; }
+.card p{ font-size:14.5px; color:#c3c7d6; font-weight:600; margin-top:5px; line-height:1.4; }
+.badge{ font-family:'Poppins'; font-weight:800; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+  padding:4px 10px; border-radius:999px; }
+.mode{ font-family:'Poppins'; font-weight:800; font-size:12px; padding:4px 11px; border-radius:999px; margin-left:auto; }
+.status{ font-size:13.5px; font-weight:800; margin-top:10px; }
+.progress{ height:7px; border-radius:999px; background:rgba(255,255,255,.12); margin-top:9px; overflow:hidden; display:none; }
+.progress i{ display:block; height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--green),var(--turq)); transition:width 1s linear; }
+
+/* state: done */
+.item.done .dot{ border-color:var(--green); background:var(--green); }
+.item.done .card{ opacity:.62; }
+.item.done .badge{ background:rgba(151,232,81,.16); color:var(--green); }
+.item.done .status{ color:var(--green); }
+/* state: live */
+.item.live .dot{ border-color:var(--green); background:var(--bg); box-shadow:0 0 0 5px rgba(151,232,81,.18); animation:pulse 1.8s infinite; }
+.item.live .card{ background:rgba(121,80,229,.14); border-color:var(--green); }
+.item.live .badge{ background:var(--green); color:var(--bg); }
+.item.live .status{ color:var(--green); }
+.item.live .progress{ display:block; }
+/* state: upcoming */
+.item.upcoming .badge{ background:rgba(255,255,255,.1); color:var(--muted); }
+.item.upcoming .status{ color:var(--muted); }
+
+/* donation */
+.donate{ margin-top:30px; border-radius:20px; padding:26px 28px; display:flex; align-items:center; gap:22px;
+  background:linear-gradient(105deg, rgba(121,80,229,.22), rgba(151,232,81,.14));
+  border:1.5px solid rgba(151,232,81,.4); }
+.donate .dic{ flex:none; width:66px; height:66px; border-radius:18px; background:rgba(151,232,81,.16);
+  display:flex; align-items:center; justify-content:center; }
+.donate h2{ font-family:'Poppins'; font-weight:900; font-size:24px; }
+.donate h2 span{ color:var(--green); }
+.donate p{ font-size:15.5px; color:#d7dbe8; font-weight:600; margin-top:6px; line-height:1.45; max-width:640px; }
+.donate p b{ color:#fff; font-weight:800; }
+.donate .dtext{ flex:1; }
+.dact{ margin-top:12px; display:inline-flex; align-items:center; gap:9px; font-family:'Poppins'; font-weight:800;
+  font-size:15px; color:#10101C; background:var(--green); padding:9px 15px; border-radius:12px; }
+.dqr{ flex:none; background:#fff; border-radius:14px; padding:8px; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.dqr img{ width:112px; height:112px; display:block; }
+
+/* header right column + tool buttons */
+.rightcol{ display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+.tools{ display:flex; gap:8px; }
+.tbtn{ font-family:'Poppins'; font-weight:800; font-size:13px; padding:9px 14px; border-radius:11px; cursor:pointer;
+  border:1.5px solid var(--line); background:rgba(255,255,255,.06); color:#fff; text-decoration:none; display:inline-block; }
+.tbtn:hover{ background:rgba(255,255,255,.12); }
+.tbtn.play{ background:var(--green); color:#10101C; border-color:transparent; }
+
+/* location line under title */
+.loc{ margin-top:8px; display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:15px; color:#c8ccdb; }
+.loc svg{ width:16px; height:16px; }
+
+/* day progress */
+.dayprog{ margin-top:14px; display:flex; align-items:center; gap:12px; }
+.dayprog .dp-bar{ flex:1; height:8px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; }
+.dayprog .dp-bar i{ display:block; height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,var(--purple),var(--turq)); transition:width .8s linear; }
+.dayprog span{ font-family:'Poppins'; font-weight:800; font-size:13px; color:var(--muted); white-space:nowrap; }
+
+/* jump-to-live floating button */
+.jump{ position:fixed; right:22px; bottom:22px; z-index:20; border:none; cursor:pointer;
+  font-family:'Poppins'; font-weight:800; font-size:15px; color:#10101C; background:var(--green);
+  padding:13px 20px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.45); display:flex; align-items:center; gap:8px; }
+.jump .jdot{ width:10px; height:10px; border-radius:50%; background:#10101C; animation:pulse 1.6s infinite; }
+
+/* kiosk / fullscreen mode */
+body.kiosk{ zoom:1.2; }
+body.kiosk .tools{ display:none; }
+
+.foot{ text-align:center; margin-top:36px; font-family:'Poppins'; font-weight:700; letter-spacing:3px;
+  text-transform:uppercase; font-size:12px; color:#5c6178; }
+.foot .credit{ margin-top:9px; letter-spacing:.3px; text-transform:none; font-weight:600; font-size:11px; color:#4a4f66; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="34" height="43" viewBox="0 0 46 58"><path d="M23 1C11 1 1.5 10.4 1.5 22.3 1.5 38 23 57 23 57s21.5-19 21.5-34.7C44.5 10.4 35 1 23 1z" fill="#97E851" stroke="#10101C" stroke-width="1.5"/><circle cx="23" cy="21.5" r="12.5" fill="#10101C"/><path d="M23 9v25M10.5 21.5h25M13 14.5c5 3.4 15 3.4 20 0M13 28.4c5-3.4 15-3.4 20 0" stroke="#97E851" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
+      <div>
+        <div class="word">GE<b>O</b>GUESSR</div>
+        <div class="sub" id="brandSub">Klasse 8b · Raum 1.13</div>
+      </div>
+    </div>
+    <div class="rightcol">
+      <div class="clock">
+        <div class="t" id="clock">--:--:--</div>
+        <div class="d" id="date">—</div>
+      </div>
+      <div class="tools">
+        <a class="tbtn play" id="playBtn" href="#" target="_blank" rel="noopener" style="display:none">Jetzt mitspielen</a>
+        <button class="tbtn" id="fsBtn" type="button">Vollbild</button>
+      </div>
+    </div>
+  </header>
+
+  <h1 id="pageTitle">Zeitplan – <span>was läuft gerade?</span></h1>
+  <div class="loc" id="loc" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 22s7-6.5 7-12A7 7 0 0 0 5 10c0 5.5 7 12 7 12z" fill="#97E851"/><circle cx="12" cy="10" r="2.6" fill="#10101C"/></svg>
+    <span id="locText"></span>
+  </div>
+
+  <div class="banner idle" id="banner">
+    <div class="pulse"></div>
+    <div>
+      <div class="bt" id="bannerTag">Status</div>
+      <div class="bmain" id="bannerMain">Wird geladen …</div>
+    </div>
+    <div class="bcount" id="bannerCount"></div>
+  </div>
+
+  <div class="dayprog" id="dayprog">
+    <div class="dp-bar"><i id="dpFill"></i></div>
+    <span id="dpLabel"></span>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="donate">
+    <div class="dic">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2 5 5.5 5c2 0 3.4 1.1 4.2 2.3C10.6 8.5 11.2 9 12 9s1.4-.5 2.3-1.7C15.1 6.1 16.5 5 18.5 5 22 5 23.6 8.6 22 11.7 19.5 16.1 12 21 12 21z" fill="#97E851"/></svg>
+    </div>
+    <div class="dtext">
+      <h2>Auf <span>Spendenbasis</span> – zugunsten der Schule</h2>
+      <p>Das GeoGuessr-Quiz läuft komplett auf Spendenbasis: Der gesamte Erlös kommt <b>unserer Schule</b> zugute. Zahl einfach so viel, wie es dir wert ist – jeder Beitrag hilft. Wir freuen uns über <b>jede Spende</b> und über <b>jeden Besucher</b>!</p>
+      <div class="dact" id="dact" style="display:none"></div>
+    </div>
+    <div class="dqr" id="dqr" style="display:none"><img id="dqrImg" alt="Spenden-QR"></div>
+  </div>
+
+  <div class="foot">
+    <div>Explore the world! · Schätzen · Raten · Die Welt entdecken</div>
+    <div class="credit" id="credit"></div>
+  </div>
+</div>
+
+<button class="jump" id="jumpBtn" type="button" style="display:none"><span class="jdot"></span>Jetzt läuft</button>
+
+<script>
+/* =========================================================================
+   HIER ALLES ANPASSEN  ·  EDIT EVERYTHING HERE
+   =========================================================================
+   - title / subtitle / room:  Kopfzeile der Seite
+   - date:  Datum des Schulfests im Format "JJJJ-MM-TT" (z.B. "2026-07-25").
+            Leer lassen ("") = die Timeline nutzt einfach den heutigen Tag.
+   - events: Deine Programmpunkte. Reihenfolge = chronologisch.
+       start / end : Uhrzeit im 24-Stunden-Format "HH:MM"  (z.B. "14:05")
+       title       : Name des Programmpunkts
+       desc        : kurze Beschreibung (kann auch "" sein)
+       mode        : optionales Farb-Label, z.B. "Moving", "No Move", "NMPZ",
+                     "Quiz", "Pause", "" (kein Label)
+   ========================================================================= */
+const CONFIG = {
+  title:    "GeoGuessr",
+  subtitle: "Klasse 8b · Raum 1.13",
+  date:     "2026-07-29",   // z.B. "2026-07-25"  ·  leer = heute
+
+  // --- Zusatz-Optionen (alle optional, leer lassen = aus) ---
+  location:    "Raum 1.13 · Haupttreppe hoch, dann rechts", // Standort-Hinweis unter dem Titel
+  playUrl:     "",   // Link zum GeoGuessr-Quiz -> zeigt einen "Jetzt mitspielen"-Button. Leer = aus.
+  donateHint:  "So kannst du spenden: Spendenkasse in Raum 1.13", // konkreter Spenden-Hinweis
+  donateQr:    "",   // optional: Datei/Link eines Spenden-QR (z.B. PayPal). Leer = kein QR.
+  imageCredit: "Bilder: Wikimedia Commons (Creative Commons / gemeinfrei)", // Fußzeile
+
+  events: [
+    { start:"15:00", end:"15:15", title:"Aschaffenburg", desc:"Wie gut kennst Du deine Heimat? Über 300 verschiedene Standorte", mode:"No Move" },
+    { start:"15:15", end:"15:30", title:"Europa",       desc:"Orte aus ganz Europa", mode:"Moving" },
+    { start:"15:30", end:"15:45", title:"Weltberühmte Sehenswürdigkeiten", desc:"Von Paris bis Tokio – rate die berühmtesten Orte der Welt.", mode:"No Move" },
+    { start:"15:45", end:"16:00", title:"Landkreis Aschaffenburg",           desc:"", mode:"No Move" },
+    { start:"16:00", end:"16:15", title:"Profi-Runde (NMPZ)",    desc:"No Move, No Pan, No Zoom – nur für echte Weltkenner!", mode:"NMPZ" },
+    { start:"16:15", end:"16:30", title:"Blitz-Quiz",            desc:"Schnelle Geografie-Fragen zum Mitraten für alle.", mode:"Quiz" },
+    { start:"16:30", end:"16:45", title:"Aschaffenburg", desc:"Wie gut kennst Du deine Heimat? Über 300 verschiedene Standorte", mode:"No Move" },
+    { start:"16:45", end:"17:00", title:"Weltberühmte Sehenswürdigkeiten", desc:"Von Paris bis Tokio – rate die berühmtesten Orte der Welt.", mode:"No Move" },
+    { start:"17:00", end:"17:15", title:"Welt", desc:"Wo ist das nur?", mode:"Moving" },
+    { start:"17:15", end:"17:30", title:"Deutschland", desc:"Nicht verzweifeln - In Deutschland sieht fast alles gleich aus!", mode:"Moving" },
+    { start:"17:30", end:"17:45", title:"Aschaffenburg", desc:"Wie gut kennst Du deine Heimat? Über 300 verschiedene Standorte", mode:"No Move" },
+    { start:"17:45", end:"18:00", title:"Blitz-Quiz",            desc:"Schnelle Geografie-Fragen zum Mitraten für alle.", mode:"Quiz" },
+    { start:"18:00", title:"Abbau" }
+
+  ]
+};
+/* ===== Ab hier nichts mehr ändern müssen ===== */
+
+const MODE_COLORS = {
+  "moving":  ["rgba(151,232,81,.16)","#97E851"],
+  "no move": ["rgba(254,205,25,.16)","#FECD19"],
+  "nmpz":    ["rgba(233,69,96,.16)","#E94560"],
+  "quiz":    ["rgba(0,162,254,.16)","#00A2FE"],
+  "pause":   ["rgba(255,255,255,.10)","#9aa0b5"],
+  "start":   ["rgba(58,232,189,.16)","#3AE8BD"],
+  "finale":  ["rgba(121,80,229,.20)","#b79cff"]
+};
+const CHECK = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-10" stroke="#10101C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function toMin(hhmm){ const [h,m]=hhmm.split(":").map(Number); return h*60+m; }
+function pad(n){ return String(n).padStart(2,"0"); }
+function fmtDur(mins){
+  mins = Math.max(0, Math.ceil(mins));
+  if(mins<60) return mins+" min";
+  const h=Math.floor(mins/60), m=mins%60;
+  return m? h+" h "+m+" min" : h+" h";
+}
+
+const timelineEl = document.getElementById("timeline");
+const items = [];
+let lastLiveIdx = -2;   // für Auto-Scroll bei Wechsel des Live-Punkts
+let currentLiveIdx = -1;
+
+function build(){
+  document.getElementById("brandSub").textContent = CONFIG.subtitle || "";
+  document.title = (CONFIG.title||"GeoGuessr") + " · Zeitplan";
+
+  // location line
+  if(CONFIG.location){ document.getElementById("loc").style.display="inline-flex";
+    document.getElementById("locText").textContent = CONFIG.location; }
+  // play button
+  if(CONFIG.playUrl){ const pb=document.getElementById("playBtn"); pb.href=CONFIG.playUrl; pb.style.display="inline-block"; }
+  // donation hint + qr
+  if(CONFIG.donateHint){ const d=document.getElementById("dact"); d.style.display="inline-flex"; d.textContent=CONFIG.donateHint; }
+  if(CONFIG.donateQr){ document.getElementById("dqr").style.display="block";
+    document.getElementById("dqrImg").src = CONFIG.donateQr; }
+  // image credit
+  if(CONFIG.imageCredit){ document.getElementById("credit").textContent = CONFIG.imageCredit; }
+  CONFIG.events.forEach(ev=>{
+    const el = document.createElement("div");
+    el.className = "item upcoming";
+    const key = (ev.mode||"").toLowerCase();
+    const mc = MODE_COLORS[key];
+    const modeHtml = ev.mode ? `<span class="mode" style="background:${mc?mc[0]:'rgba(255,255,255,.1)'};color:${mc?mc[1]:'#fff'}">${ev.mode}</span>` : "";
+    el.innerHTML = `
+      <div class="rail"></div>
+      <div class="dot">${CHECK}</div>
+      <div class="time">${ev.end ? ev.start+" – "+ev.end+" Uhr" : "ab "+ev.start+" Uhr"}</div>
+      <div class="card">
+        <div class="ctop">
+          <h3>${ev.title}</h3>
+          <span class="badge">Kommt noch</span>
+          ${modeHtml}
+        </div>
+        ${ev.desc? `<p>${ev.desc}</p>`:""}
+        <div class="status"></div>
+        <div class="progress"><i></i></div>
+      </div>`;
+    timelineEl.appendChild(el);
+    items.push({ ev, el,
+      badge: el.querySelector(".badge"),
+      status: el.querySelector(".status"),
+      bar: el.querySelector(".progress i") });
+  });
+}
+
+const banner = document.getElementById("banner");
+const bTag = document.getElementById("bannerTag");
+const bMain = document.getElementById("bannerMain");
+const bCount = document.getElementById("bannerCount");
+
+function tick(){
+  const now = new Date();
+  // clock
+  document.getElementById("clock").textContent = pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+  document.getElementById("date").textContent = now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+
+  const nowMin = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+
+  // date gating
+  let dateState = "today";
+  if(CONFIG.date){
+    const today = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    if(today < CONFIG.date) dateState = "before";
+    else if(today > CONFIG.date) dateState = "after";
+  }
+
+  let liveIdx = -1, nextIdx = -1;
+  items.forEach((it,i)=>{
+    const s = toMin(it.ev.start), e = it.ev.end ? toMin(it.ev.end) : 24*60;
+    let state;
+    if(dateState!=="today"){ state = (dateState==="before")?"upcoming":"done"; }
+    else if(nowMin >= e) state = "done";
+    else if(nowMin >= s) state = "live";
+    else state = "upcoming";
+
+    it.el.className = "item "+state;
+    if(state==="live"){
+      liveIdx = i;
+      it.badge.textContent = "Läuft gerade";
+      if(it.ev.end){
+        const pct = Math.min(100, Math.max(0, (nowMin-s)/(e-s)*100));
+        it.bar.style.width = pct.toFixed(1)+"%";
+        it.bar.parentElement.style.display = "block";
+        it.status.textContent = "Noch "+fmtDur(e-nowMin)+" · endet um "+it.ev.end+" Uhr";
+      } else {
+        it.bar.parentElement.style.display = "none";
+        it.status.textContent = "Läuft gerade";
+      }
+    } else if(state==="done"){
+      it.badge.textContent = "Erledigt";
+      it.status.textContent = "Abgeschlossen";
+    } else {
+      it.badge.textContent = "Kommt noch";
+      it.status.textContent = "Beginnt um "+it.ev.start+" Uhr";
+      if(nextIdx===-1) nextIdx = i;
+    }
+  });
+
+  // banner
+  banner.classList.remove("live","idle","done");
+  if(dateState==="before"){
+    banner.classList.add("idle");
+    bTag.textContent="Bald geht's los"; bMain.textContent="Findet am "+fmtDate(CONFIG.date)+" statt";
+    bCount.textContent="";
+  } else if(dateState==="after"){
+    banner.classList.add("done");
+    bTag.textContent="Vorbei"; bMain.textContent="Das Programm ist beendet – danke!"; bCount.textContent="";
+  } else if(liveIdx>=0){
+    banner.classList.add("live");
+    const it=items[liveIdx], e=it.ev.end ? toMin(it.ev.end) : 24*60;
+    bTag.textContent="Jetzt live"; bMain.textContent=it.ev.title;
+    bCount.textContent=it.ev.end ? "noch "+fmtDur(e-nowMin) : "läuft";
+  } else if(nextIdx>=0){
+    banner.classList.add("idle");
+    const it=items[nextIdx], s=toMin(it.ev.start);
+    const gap = s-nowMin;
+    bTag.textContent = gap<=1? "Gleich geht's los" : "Nächster Punkt";
+    bMain.textContent = it.ev.title;
+    bCount.textContent = "in "+fmtDur(gap);
+  } else {
+    // after last event today
+    banner.classList.add("done");
+    bTag.textContent="Fertig"; bMain.textContent="Alle Runden gespielt – danke fürs Mitmachen!"; bCount.textContent="";
+  }
+
+  // --- Tagesfortschritt ---
+  const dayStart = toMin(items[0].ev.start);
+  const lastEv = items[items.length-1].ev;
+  const dayEnd = lastEv.end ? toMin(lastEv.end) : toMin(lastEv.start);
+  let dayPct = 0;
+  if(dateState==="after") dayPct = 100;
+  else if(dateState==="before") dayPct = 0;
+  else dayPct = Math.min(100, Math.max(0, (nowMin-dayStart)/(dayEnd-dayStart)*100));
+  document.getElementById("dpFill").style.width = dayPct.toFixed(1)+"%";
+  document.getElementById("dpLabel").textContent =
+    dateState==="before" ? "Startet um "+items[0].ev.start+" Uhr" :
+    (dayPct>=100 ? "Programm beendet" : "Programm zu "+Math.round(dayPct)+"% durch");
+
+  // --- Auto-Scroll zum Live-Punkt bei Wechsel + Sprung-Button ---
+  currentLiveIdx = liveIdx;
+  if(liveIdx>=0 && liveIdx!==lastLiveIdx){
+    lastLiveIdx = liveIdx;
+    items[liveIdx].el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  if(liveIdx<0) lastLiveIdx = -2;
+  updateJump();
+}
+function updateJump(){
+  const jb = document.getElementById("jumpBtn");
+  if(currentLiveIdx<0){ jb.style.display="none"; return; }
+  const r = items[currentLiveIdx].el.getBoundingClientRect();
+  const onScreen = r.top < window.innerHeight-40 && r.bottom > 40;
+  jb.style.display = onScreen ? "none" : "flex";
+}
+function fmtDate(iso){
+  const d=new Date(iso+"T12:00:00");
+  return isNaN(d)? iso : d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+}
+
+// Sprung-Button: zum laufenden Punkt scrollen
+document.getElementById("jumpBtn").addEventListener("click", ()=>{
+  if(currentLiveIdx>=0) items[currentLiveIdx].el.scrollIntoView({behavior:"smooth", block:"center"});
+});
+// Vollbild-/Kiosk-Modus
+document.getElementById("fsBtn").addEventListener("click", ()=>{
+  if(!document.fullscreenElement){ (document.documentElement.requestFullscreen||function(){}).call(document.documentElement); }
+  else { document.exitFullscreen && document.exitFullscreen(); }
+});
+document.addEventListener("fullscreenchange", ()=>{
+  const on = !!document.fullscreenElement;
+  document.body.classList.toggle("kiosk", on);
+  document.getElementById("fsBtn").textContent = on ? "Vollbild verlassen" : "Vollbild";
+  if(on && currentLiveIdx>=0) setTimeout(()=>items[currentLiveIdx].el.scrollIntoView({block:"center"}), 200);
+});
+// Sprung-Button aktualisieren beim Scrollen
+window.addEventListener("scroll", updateJump, {passive:true});
+
+build();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
