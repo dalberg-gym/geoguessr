@@ -113,8 +113,8 @@ h1 span{ color:var(--green); }
 .tbtn.play{ background:var(--green); color:#10101C; border-color:transparent; }
 
 /* location line under title */
-.loc{ margin-top:8px; display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:15px; color:#c8ccdb; }
-.loc svg{ width:16px; height:16px; }
+.loc{ margin-top:10px; display:inline-flex; align-items:center; gap:9px; font-weight:800; font-size:19px; color:#c8ccdb; }
+.loc svg{ width:20px; height:20px; }
 
 /* day progress */
 .dayprog{ margin-top:14px; display:flex; align-items:center; gap:12px; }
@@ -136,6 +136,53 @@ body.kiosk .tools{ display:none; }
 .foot{ text-align:center; margin-top:36px; font-family:'Poppins'; font-weight:700; letter-spacing:3px;
   text-transform:uppercase; font-size:12px; color:#5c6178; }
 .foot .credit{ margin-top:9px; letter-spacing:.3px; text-transform:none; font-weight:600; font-size:11px; color:#4a4f66; }
+
+/* ===================== FARBSCHEMA: Dalberg (Schulfarben) =====================
+   Weinrot (#8B1E2D) + Hellblau (#5B9BD5) auf Creme.
+   Farben hier anpassen · zum Entfernen den ganzen Block löschen. */
+:root{
+  --bg:#faf6ef; --bg2:#ffffff; --muted:#5f6579;
+  --green:#8B1E2D; --purple:#8B1E2D;   /* Haupt-/Live-Akzent: Weinrot */
+  --turq:#5B9BD5;  --blue:#5B9BD5;      /* Blau */
+}
+body{ color:#1c2030; background:#faf6ef;
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(139,30,45,.09), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(91,155,213,.12), transparent 42%),
+    radial-gradient(rgba(0,0,0,.04) 1.3px, transparent 1.3px); }
+.word,.clock .t,.card h3,h1{ color:#1c2030; }
+.brand .sub,.clock .d,.time,.dayprog span,.status{ color:#5f6579; }
+.loc{ color:#8B1E2D; }
+h1 span{ color:#8B1E2D; }
+.card{ background:#fff; border:1.5px solid #e7e2d8; box-shadow:0 2px 12px rgba(60,40,30,.06); }
+.card p{ color:#4c5164; }
+.item.upcoming .badge{ background:#efece4; color:#6b6559; }
+.item.done .badge{ background:rgba(139,30,45,.12); color:#8B1E2D; }
+.item.live .card{ background:rgba(139,30,45,.05); border-color:#8B1E2D; }
+.item.live .badge{ background:#8B1E2D; color:#fff; }
+.item.live .dot{ background:#fff; box-shadow:0 0 0 5px rgba(139,30,45,.18); }
+.rail{ background:#e0dacd; }
+.tbtn{ background:#fff; border-color:#e2ddd2; color:#1c2030; }
+.tbtn.play{ background:#8B1E2D; color:#fff; border-color:transparent; }
+.dayprog .dp-bar,.progress{ background:#e9e4d9; }
+.foot{ color:#9a8f7e; } .foot .credit{ color:#b3a996; }
+.banner{ background:linear-gradient(100deg,#8B1E2D,#b23a4a); }
+.banner .bt,.banner .bmain{ color:#fff; }
+.banner .bcount{ background:rgba(0,0,0,.22); color:#fff; }
+.banner.idle{ background:#fff; border:1.5px solid #e7e2d8; }
+.banner.idle .bt,.banner.idle .bmain{ color:#1c2030; }
+.banner.idle .bcount{ background:rgba(0,0,0,.05); color:#1c2030; }
+.banner.done{ background:rgba(139,30,45,.10); border:1.5px solid rgba(139,30,45,.3); }
+.banner.done .bt,.banner.done .bmain{ color:#1c2030; }
+.banner.done .bcount{ background:rgba(0,0,0,.05); color:#1c2030; }
+.donate{ background:linear-gradient(105deg, rgba(139,30,45,.10), rgba(91,155,213,.12)); border-color:rgba(139,30,45,.30); }
+.donate .dic{ background:rgba(139,30,45,.12); }
+.donate .dtext h2,.donate p{ color:#1c2030; } .donate p b{ color:#000; }
+.jump{ background:#8B1E2D; color:#fff; } .jump .jdot{ background:#fff; }
+/* grüne Icons (Pin, Herz) auf Weinrot umfärben */
+svg path[fill="#97E851"]{ fill:#8B1E2D; } svg circle[fill="#97E851"]{ fill:#8B1E2D; }
+svg path[stroke="#97E851"]{ stroke:#8B1E2D; }
+@keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(139,30,45,.6)} 70%{box-shadow:0 0 0 16px rgba(139,30,45,0)} 100%{box-shadow:0 0 0 0 rgba(139,30,45,0)} }
 </style>
 </head>
 <body>
